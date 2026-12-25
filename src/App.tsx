@@ -214,16 +214,18 @@ export const App: React.FC = () => {
           <div className="border-4 border-black bg-white p-8 rounded-xl shadow-[6px_6px_0px_0px_#000] space-y-6">
             <h2 className="text-3xl font-['Black_Ops_One'] text-black">SOROCREW STUDIO</h2>
             <p className="text-base text-slate-700 font-medium">
-              The primary desktop app runner. Built with Tauri 2.0 (Rust) and React + Vite. Features a split-screen workspace allowing you to render your local dApp frontend on the left while monitoring Soroban contract state on the right.
+              The primary web & Tauri 2.0 desktop dApp runner built with React, Vite, and Rust. Features a split-screen workspace with a bidirectional <code className="bg-slate-100 px-1 border border-black font-mono">@sorocrew/provider</code> bridge (live network/account sync, Ed25519 signing, and live call logs), Horizon/Soroban RPC console, XDR inspector, and Explore Soroban Apps gallery.
             </p>
 
             <div className="bg-slate-100 p-4 border-2 border-black rounded-lg space-y-2 font-mono text-xs">
-              <div className="font-bold text-black">CLI Build Command:</div>
+              <div className="font-bold text-black">Web & Desktop Commands:</div>
               <pre className="bg-slate-900 text-white p-3 rounded border border-black">
                 git clone git@github.com:sorocrew/studio.git{"\n"}
                 cd studio{"\n"}
-                npm install{"\n"}
-                npm run dev
+                pnpm install{"\n"}
+                pnpm run dev          # Web dev server{"\n"}
+                pnpm run tauri dev    # Tauri 2.0 desktop app{"\n"}
+                pnpm run tauri build  # Build desktop installer
               </pre>
             </div>
           </div>
@@ -234,18 +236,31 @@ export const App: React.FC = () => {
           <div className="border-4 border-black bg-white p-8 rounded-xl shadow-[6px_6px_0px_0px_#000] space-y-6">
             <h2 className="text-3xl font-['Black_Ops_One'] text-black">@SOROCREW/PROVIDER</h2>
             <p className="text-base text-slate-700 font-medium">
-              The lightweight TypeScript library injected into dApp frames to mock Freighter wallet signatures and handle bidirectional event messaging with SoroCrew Studio.
+              The lightweight TypeScript SDK injected into dApp frames to provide Freighter-compatible wallet APIs, live event subscriptions, real Studio-delegated Ed25519 signing over <code className="bg-slate-100 px-1 border border-black font-mono">postMessage</code>, and real-time call logging into SoroCrew Studio.
             </p>
 
             <pre className="bg-slate-900 text-emerald-400 p-4 rounded-lg border-2 border-black font-mono text-xs overflow-x-auto">
-{`import { isConnected, getPublicKey, getNetwork } from '@sorocrew/provider';
+{`import {
+  isConnected,
+  getPublicKey,
+  getNetwork,
+  getNetworkDetails,
+  signTransaction,
+  on,
+} from '@sorocrew/provider';
 
-// Access injected provider
 const connected = await isConnected();
 const publicKey = await getPublicKey();
 const network = await getNetwork();
+const details = await getNetworkDetails();
 
-console.log({ connected, publicKey, network });`}
+// Delegates signing to SoroCrew Studio's active test keypair
+const signedXdr = await signTransaction(unsignedXdr, {
+  networkPassphrase: details.networkPassphrase,
+});
+
+on('networkChange', (next) => console.log('Network:', next.networkUrl));
+on('accountChange', (key) => console.log('Account:', key));`}
             </pre>
           </div>
         )}
@@ -255,8 +270,16 @@ console.log({ connected, publicKey, network });`}
           <div className="border-4 border-black bg-white p-8 rounded-xl shadow-[6px_6px_0px_0px_#000] space-y-6">
             <h2 className="text-3xl font-['Black_Ops_One'] text-black">@SOROCREW/QUICKSTART</h2>
             <p className="text-base text-slate-700 font-medium">
-              Automated Docker Compose orchestrator for spinning up <code className="bg-slate-100 px-1 border border-black">stellar/quickstart:testing</code> standalone nodes locally.
+              Automated Docker Compose orchestrator & cross-platform CLI for spinning up <code className="bg-slate-100 px-1 border border-black">stellar/quickstart:testing</code> standalone nodes locally.
             </p>
+
+            <pre className="bg-slate-900 text-blue-300 p-4 rounded-lg border-2 border-black font-mono text-xs overflow-x-auto">
+{`npx @sorocrew/quickstart start        # Start standalone node & wait for health
+npx @sorocrew/quickstart status       # Check Horizon & Soroban RPC health
+npx @sorocrew/quickstart fund <G...>  # Fund a test account with 10,000 XLM
+npx @sorocrew/quickstart logs -f      # Stream container logs
+npx @sorocrew/quickstart stop         # Stop & remove local container`}
+            </pre>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-xs">
               <div className="neo-card p-4">
