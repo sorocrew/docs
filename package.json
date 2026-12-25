@@ -2,6 +2,13 @@
   "name": "@sorocrew/docs",
   "private": true,
   "version": "0.1.0",
+  "description": "Official documentation and landing page for SoroCrew",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sorocrew/docs.git"
+  },
+  "homepage": "https://crew-crew-fc59.vercel.app/",
   "type": "module",
   "scripts": {
     "dev": "vite",
